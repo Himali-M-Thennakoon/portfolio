@@ -2,13 +2,14 @@
   "profile": {
     "name": "Tharushika Madubhashani",
     "title": "Quality Assurance Intern",
-    "tagline": "Quality assurance intern • University volleyball captain",
     "summary": "Fourth-year Industrial Information Technology undergraduate at Uva Wellassa University of Sri Lanka with experience in manual and automated testing, full-stack development, and database management.",
+    "tagline": "Quality assurance intern • University volleyball captain",
     "location": "Monaragala, Sri Lanka",
     "email": "tharushikamadubhashani@gmail.com",
     "linkedin": "https://www.linkedin.com/in/tharushika-madubhashani-46499130b",
     "github": "https://github.com/TharushikaMadubhashani",
     "cvPath": "",
+    "photo": "/profile.jpg",
     "education": [
       "BSc (Hons) in Industrial Information Technology — Uva Wellassa University of Sri Lanka",
       "Computer Science and Technology course — Open University of Monaragala"
@@ -31,77 +32,9 @@
     "languages": [
       "Sinhala — native",
       "English — fluent"
-    ]
+    ],
+    "social": []
   },
-  "skills": [
-    {
-      "name": "Manual and functional testing",
-      "category": "Testing",
-      "description": "Test case design and execution for functional, regression, and UI testing.",
-      "group": "Software Testing",
-      "projectNames": [
-        "The Maths Class"
-      ]
-    },
-    {
-      "name": "Automation testing",
-      "category": "Automation",
-      "description": "Manual and automated checks for The Maths Class learning management system.",
-      "group": "Software Testing",
-      "projectNames": [
-        "The Maths Class"
-      ]
-    },
-    {
-      "name": "REST APIs",
-      "category": "API",
-      "description": "Worked with REST APIs across academic web projects.",
-      "group": "Development",
-      "projectNames": [
-        "LostLink"
-      ]
-    },
-    {
-      "name": "Web development",
-      "category": "Tools",
-      "description": "HTML, CSS, JavaScript, Bootstrap, React, Node.js, PHP, and Laravel.",
-      "group": "Development",
-      "projectNames": [
-        "LostLink",
-        "Smart Commerce Core"
-      ]
-    },
-    {
-      "name": "Database management",
-      "category": "Tools",
-      "description": "MySQL, PostgreSQL, and MongoDB.",
-      "group": "Databases & APIs",
-      "projectNames": [
-        "LostLink",
-        "Smart Commerce Core"
-      ]
-    },
-    {
-      "name": "Development and QA tools",
-      "category": "Tools",
-      "description": "Git, GitHub, VS Code, and Postman.",
-      "group": "Development",
-      "projectNames": [
-        "LostLink",
-        "Smart Commerce Core",
-        "The Maths Class"
-      ]
-    },
-    {
-      "name": "Teamwork and leadership",
-      "category": "Methodology",
-      "description": "Communication, collaboration, leadership, problem-solving, time management, and adaptability.",
-      "group": "Teamwork",
-      "projectNames": [
-        "Smart Commerce Core"
-      ]
-    }
-  ],
   "projects": [
     {
       "name": "The Maths Class",
@@ -119,7 +52,18 @@
         "React (Vite)",
         "MySQL"
       ],
-      "outcome": "Verified fixes across the application’s workflows."
+      "outcome": "Verified fixes across the application’s workflows.",
+      "status": "",
+      "thumbnail": "",
+      "screenshots": [],
+      "objectives": [],
+      "methodologies": [],
+      "testingTools": [],
+      "challenges": [],
+      "solutions": [],
+      "github": "",
+      "href": "",
+      "documentation": ""
     },
     {
       "name": "LostLink",
@@ -138,7 +82,18 @@
         "Git",
         "GitHub"
       ],
-      "outcome": ""
+      "outcome": "",
+      "status": "",
+      "thumbnail": "",
+      "screenshots": [],
+      "objectives": [],
+      "methodologies": [],
+      "testingTools": [],
+      "challenges": [],
+      "solutions": [],
+      "github": "",
+      "href": "",
+      "documentation": ""
     },
     {
       "name": "Smart Commerce Core",
@@ -158,15 +113,26 @@
         "Git",
         "GitHub"
       ],
-      "outcome": ""
+      "outcome": "",
+      "status": "",
+      "thumbnail": "",
+      "screenshots": [],
+      "objectives": [],
+      "methodologies": [],
+      "testingTools": [],
+      "challenges": [],
+      "solutions": [],
+      "github": "",
+      "href": "",
+      "documentation": ""
     }
   ],
   "experiences": [
     {
       "role": "Full Stack Web Developer Intern",
       "organization": "Source Code Limited",
-      "period": "October 2026 – Present",
       "summary": "Develops responsive web applications in collaboration with the development team and senior developers.",
+      "period": "October 2026 – Present",
       "responsibilities": [
         "Develop and maintain frontend and backend features.",
         "Design, query, and manage relational and non-relational databases.",
@@ -176,12 +142,100 @@
     {
       "role": "IT Instructor",
       "organization": "Institute of Masters Academy (IMA Campus), Monaragala",
-      "period": "",
       "summary": "Taught Microsoft Office and basic IT skills.",
+      "period": "",
       "responsibilities": [
         "Taught Word, Excel, and PowerPoint.",
         "Guided students through fundamental computer concepts."
       ]
     }
-  ]
+  ],
+  "skills": [
+    {
+      "name": "Manual and functional testing",
+      "category": "Testing",
+      "group": "Software Testing",
+      "description": "Test case design and execution for functional, regression, and UI testing.",
+      "projectNames": [
+        "The Maths Class"
+      ]
+    },
+    {
+      "name": "Automation testing",
+      "category": "Automation",
+      "group": "Software Testing",
+      "description": "Manual and automated checks for The Maths Class learning management system.",
+      "projectNames": [
+        "The Maths Class"
+      ]
+    },
+    {
+      "name": "REST APIs",
+      "category": "API",
+      "group": "Development",
+      "description": "Worked with REST APIs across academic web projects.",
+      "projectNames": [
+        "LostLink"
+      ]
+    },
+    {
+      "name": "Web development",
+      "category": "Tools",
+      "group": "Development",
+      "description": "HTML, CSS, JavaScript, Bootstrap, React, Node.js, PHP, and Laravel.",
+      "projectNames": [
+        "LostLink",
+        "Smart Commerce Core"
+      ]
+    },
+    {
+      "name": "Database management",
+      "category": "Tools",
+      "group": "Databases & APIs",
+      "description": "MySQL, PostgreSQL, and MongoDB.",
+      "projectNames": [
+        "LostLink",
+        "Smart Commerce Core"
+      ]
+    },
+    {
+      "name": "Development and QA tools",
+      "category": "Tools",
+      "group": "Development",
+      "description": "Git, GitHub, VS Code, and Postman.",
+      "projectNames": [
+        "LostLink",
+        "Smart Commerce Core",
+        "The Maths Class"
+      ]
+    },
+    {
+      "name": "Teamwork and leadership",
+      "category": "Methodology",
+      "group": "Teamwork",
+      "description": "Communication, collaboration, leadership, problem-solving, time management, and adaptability.",
+      "projectNames": [
+        "Smart Commerce Core"
+      ]
+    }
+  ],
+  "settings": {
+    "welcome": "The Quality Court",
+    "visible": {
+      "locker": true,
+      "court": true,
+      "scoreboard": true,
+      "contact": true
+    },
+    "arena": {
+      "home": "#1664bc",
+      "away": "#cc4926",
+      "accent": "#ffb547",
+      "jersey": "Tharushika",
+      "number": "",
+      "audio": true,
+      "speed": 1,
+      "hudOpacity": 0.94
+    }
+  }
 }

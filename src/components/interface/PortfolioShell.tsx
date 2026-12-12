@@ -1,318 +1,347 @@
 "use client";
-
-import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Download, RotateCcw, Volume2, VolumeX } from "lucide-react";
-import { usePortfolioContent } from "@/store/portfolio.store";
-import { courtZones } from "@/data/court-zones";
-import { playCourtSound } from "@/components/three/court-sound";
-import { useExperienceStore, type PortfolioMode } from "@/store/experience.store";
-import { useSettingsStore } from "@/store/settings.store";
-import ProfessionalView from "@/components/interface/ProfessionalView";
-import InfoPanel from "@/components/interface/InfoPanel";
-import PortfolioEditor from "@/components/interface/PortfolioEditor";
-import RallyHud from "@/components/interface/RallyHud";
-import { createRally, createTour, type RallyLeg, type RallyTouch } from "@/data/volleyball-rally";
-import { awardPoint, matchTarget, type HitCue, type RallyResult } from "@/data/volleyball-game";
-import type { CourtZoneId } from "@/types/portfolio";
-
-const ArenaScene = dynamic(() => import("@/components/three/ArenaScene"), { ssr: false });
-
-class CourtBoundary extends Component<{ onUnavailable: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
+import {
+  Volleyball,
+  Volume2,
+  VolumeX,
+  ArrowUpRight,
+  ArrowRight,
+  Mail,
+  Shirt,
+  Trophy,
+  House,
+  Pause,
+  Play,
+} from "lucide-react";
+import { motion } from "motion/react";
+import { create } from "zustand";
+import { type Portfolio, type Scene } from "@/data/model";
+import { playCourtSound } from "../three/court-sound";
+import { useSectionScroll } from "./useSectionScroll";
+import Panels, { CV } from "./Panels";
+const Arena = lazy(() => import("../three/ArenaScene"));
+const Editor = lazy(() => import("./Studio"));
+class Boundary extends Component<{ children: ReactNode; fail: () => void }> {
+  state = { broken: false };
   static getDerivedStateFromError() {
-    return { failed: true };
+    return { broken: true };
   }
-
-  componentDidCatch(error: Error) {
-    console.error("Unable to render the 3D court", error);
-    this.props.onUnavailable();
+  componentDidCatch() {
+    this.props.fail();
   }
-
   render() {
-    return this.state.failed ? null : this.props.children;
+    return this.state.broken ? null : this.props.children;
   }
 }
-
-export default function PortfolioShell() {
-  const { profile } = usePortfolioContent((state) => state.content);
-  const mode = useExperienceStore((state) => state.mode);
-  const setMode = useExperienceStore((state) => state.setMode);
-  const activeZone = useExperienceStore((state) => state.activeZone);
-  const exploredZones = useExperienceStore((state) => state.exploredZones);
-  const introComplete = useExperienceStore((state) => state.introComplete);
-  const completeIntro = useExperienceStore((state) => state.completeIntro);
-  const selectZone = useExperienceStore((state) => state.selectZone);
-  const closePanel = useExperienceStore((state) => state.closePanel);
-  const reducedMotion = useSettingsStore((state) => state.reducedMotion);
-  const toggleReducedMotion = useSettingsStore((state) => state.toggleReducedMotion);
-  const lowEffects = useSettingsStore((state) => state.lowEffects);
-  const toggleLowEffects = useSettingsStore((state) => state.toggleLowEffects);
-  const soundEnabled = useSettingsStore((state) => state.soundEnabled);
-  const toggleSound = useSettingsStore((state) => state.toggleSound);
-  const [automatic, setAutomatic] = useState(false);
-  const [tourPaused, setTourPaused] = useState(false);
-  const [aim, setAim] = useState<CourtZoneId>("profile");
-  const [rally, setRally] = useState<RallyLeg[]>([]);
-  const [touches, setTouches] = useState<RallyTouch[]>([]);
-  const [rallyComplete, setRallyComplete] = useState(false);
-  const inPlay = rally.length > 0 && !rallyComplete;
-  const [score, setScore] = useState({ player: 0, opponent: 0 });
-  const [hitCue, setHitCue] = useState<HitCue>(null);
-  const hitInputRef = useRef(0);
-  const matchOver = score.player >= matchTarget || score.opponent >= matchTarget;
-  const [projectSelection, setProjectSelection] = useState<{ name: string } | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [serveMessage, setServeMessage] = useState("");
-  const [courtUnavailable, setCourtUnavailable] = useState(false);
-
-  useEffect(() => {
-    void useSettingsStore.persist.rehydrate();
-    void usePortfolioContent.persist.rehydrate();
-    try {
-      if (window.localStorage.getItem("quality-court-mode") === "professional") {
-        useExperienceStore.getState().setMode("professional");
-      }
-    } catch {
-      // The portfolio also works with storage disabled.
-    }
-  }, []);
-
-  useEffect(() => {
-    if (automatic || !inPlay || !hitCue || hitCue.phase === "hit" || activeZone || editing || mode !== "immersive") return;
-    const pressSpace = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target;
-      if (target instanceof HTMLElement && target.closest("input, select, textarea, button:not(:disabled), a, [contenteditable]")) return;
-      event.preventDefault();
-      hitInputRef.current += 1;
-    };
-    window.addEventListener("keydown", pressSpace);
-    return () => window.removeEventListener("keydown", pressSpace);
-  }, [activeZone, automatic, editing, hitCue, inPlay, mode]);
-
-  const resetRally = (message = "") => {
-    setRally([]);
-    setTouches([]);
-    setRallyComplete(false);
-    setHitCue(null);
-    setServeMessage(message);
-  };
-
-  const startTour = () => {
-    resetRally();
-    closePanel();
-    setAutomatic(true);
-    setTourPaused(false);
-    setRally(createTour());
-    completeIntro();
-  };
-
-  const startManual = () => {
-    resetRally();
-    closePanel();
-    setAutomatic(false);
-    completeIntro();
-  };
-
-  const changeMode = (nextMode: PortfolioMode) => {
-    setCourtUnavailable(false);
-    resetRally();
-    setAutomatic(false);
-    closePanel();
-    setMode(nextMode);
-    try {
-      window.localStorage.setItem("quality-court-mode", nextMode);
-    } catch {
-      // The current mode remains selected for this visit.
-    }
-  };
-
-  const openProject = (name: string) => {
-    setProjectSelection({ name });
-    selectZone("projects");
-  };
-
-  const openZone = (zone: CourtZoneId) => {
-    setProjectSelection(null);
-    if (zone === "practice" && !automatic) {
-      setAim(zone);
-      closePanel();
-      setServeMessage("Practice player selected. Press Serve to take a shot.");
-      return;
-    }
-    selectZone(zone);
-  };
-
-  const aimAt = (zone: CourtZoneId) => {
-    if (automatic || inPlay) return;
-    setAim(zone);
-    if (soundEnabled) playCourtSound("select");
-  };
-
-  const startServe = () => {
-    if (matchOver) setScore({ player: 0, opponent: 0 });
-    setHitCue(null);
-    setTouches([]);
-    setRallyComplete(false);
-    setServeMessage("Serve in play.");
-    setRally(createRally(aim));
-    if (soundEnabled) playCourtSound("serve");
-  };
-
-  const recordTouch = (touch: RallyTouch) => {
-    setTouches((previous) => automatic ? [touch] : [...previous, touch]);
-    if (soundEnabled) playCourtSound(touch.action === "Spike" ? "serve" : "receive");
-  };
-
-  const finishRally = (result: RallyResult) => {
-    if (automatic) {
-      setRally((previous) => createTour(previous.at(-1)));
-      return;
-    }
-    setRallyComplete(true);
-    setHitCue(null);
-    const winner = result === "winner" ? "player" : "opponent";
-    setScore((current) => awardPoint(current, winner));
-    setServeMessage(result === "winner" ? "Point won. Your spike landed in." : result === "early" ? "Too early. Point to the opponent." : result === "net" ? "The ball hit the net. Point to the opponent." : "Missed the ball. Point to the opponent.");
-    if (soundEnabled && winner === "player") playCourtSound("applause");
-  };
-
-  const onUnavailable = useCallback(() => {
-    setCourtUnavailable(true);
-    setAutomatic(false);
-    setRally([]);
-    setTouches([]);
-    setRallyComplete(false);
-    setHitCue(null);
-    useExperienceStore.getState().closePanel();
-    setMode("professional");
-  }, [setMode]);
-
-  if (mode === "professional") {
-    return (
-      <>
-        <ProfessionalView
-          onSwitchMode={() => changeMode("immersive")}
-          courtUnavailable={courtUnavailable}
-          onEdit={() => setEditing(true)}
-        />
-        {editing && <PortfolioEditor onClose={() => setEditing(false)} />}
-      </>
-    );
+const destinations = {
+  home: "Home",
+  locker: "Player Room",
+  court: "Volleyball Court",
+  scoreboard: "Scoreboard",
+  contact: "Contact",
+};
+const icons = {
+  home: House,
+  locker: Shirt,
+  court: Volleyball,
+  scoreboard: Trophy,
+  contact: Mail,
+};
+const routes = Object.keys(destinations) as Scene[];
+const useTour = create<{
+  scene: Scene;
+  selections: Partial<Record<Scene, number>>;
+}>(() => ({
+  scene: "home",
+  selections: {},
+}));
+function select(scene: Scene, choice: number) {
+  useTour.setState((state) => ({
+    selections: { ...state.selections, [scene]: choice },
+  }));
+}
+const pick = (choice: number) => select(useTour.getState().scene, choice);
+function activate(scene: Scene) {
+  if (useTour.getState().scene !== scene) useTour.setState({ scene });
+}
+export default function PortfolioShell({ initial }: { initial: Portfolio }) {
+  const [stage, setStage] = useState(0);
+  const [data, setData] = useState(initial),
+    [edit, setEdit] = useState(false),
+    [mode, setMode] = useState<"loading" | "3D" | "2D">("loading"),
+    [intro, setIntro] = useState(false),
+    [ready, setReady] = useState(false),
+    [paused, setPaused] = useState(false),
+    [audio, setAudio] = useState(false),
+    [preview, setPreview] = useState(false);
+  const { scene, selections } = useTour();
+  const choice = selections[scene] ?? -1;
+  const {
+    profile: p,
+    settings: { visible, arena, welcome },
+  } = data;
+  const sound = audio && arena.audio;
+  const finish = useCallback(() => setIntro(false), []);
+  const loaded = useCallback(() => setReady(true), []);
+  const fallback = useCallback(() => {
+    setMode("2D");
+    finish();
+  }, [finish]);
+  const [available, setAvailable] = useState(false);
+  function go(s: Scene) {
+    finish();
+    select(s, -1);
+    if (location.hash !== "#" + s) history.pushState(null, "", "#" + s);
+    document
+      .getElementById(s)
+      ?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
+    if (sound) playCourtSound("select");
   }
-
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const gl = document
+      .createElement("canvas")
+      .getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    const start = () => {
+      if (gl && !media.matches)
+        void import("../three/ArenaScene")
+          .then(() => setStage(1))
+          .catch(fallback);
+      setAvailable(!!gl);
+      setPaused(media.matches);
+      setMode(!!gl && !media.matches ? "3D" : "2D");
+      setIntro(!!gl && !media.matches && !location.hash);
+    };
+    start();
+    media.addEventListener("change", start);
+    function keys(e: KeyboardEvent) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        ["KeyA", "KeyE"].includes(e.code)
+      ) {
+        e.preventDefault();
+        setEdit(true);
+        finish();
+      }
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
+        pick(-1);
+        finish();
+      }
+    }
+    window.addEventListener("keydown", keys, true);
+    return () => {
+      media.removeEventListener("change", start);
+      window.removeEventListener("keydown", keys, true);
+    };
+  }, [finish, fallback]);
+  const sections = routes.filter((s) => s === "home" || visible[s]);
+  useSectionScroll(sections, activate, finish);
+  const names = p.name.split(" ");
+  const loading = mode === "3D" && !ready;
   return (
-    <main className="immersive-shell">
-      <CourtBoundary onUnavailable={onUnavailable}>
-        <ArenaScene aim={automatic ? touches[0]?.player.id ?? "profile" : aim} onAim={aimAt} rally={rally} automatic={automatic} focusPlayer={automatic ? touches[0]?.player.id ?? null : null} rallyComplete={rallyComplete && touches.length === 3} paused={!!activeZone || editing || (automatic && tourPaused)} hitInputRef={hitInputRef} onCue={setHitCue} onTouch={recordTouch} onFinish={finishRally} onReady={setReady} onUnavailable={onUnavailable} />
-      </CourtBoundary>
-      {!introComplete && (
-        <section className="intro-overlay" aria-label="Introduction">
-          <div className="intro-card">
-            <p className="eyebrow">THE QUALITY COURT</p>
-            <h1>{profile.name}</h1>
-            <h2>{profile.title}</h2>
-            <p>{profile.tagline}</p>
-            <p className="intro-summary">{profile.summary}</p>
-            <div className="intro-actions">
-              <button className="primary-button" onClick={startTour}>Watch automatic tour</button>
-              <button className="secondary-button" onClick={startManual}>Play volleyball</button>
-              <button className="secondary-button" onClick={() => openZone("projects")}>View Work</button>
-              <button className="secondary-button" onClick={() => openZone("contact")}>Contact</button>
-              <button className="secondary-button" onClick={() => changeMode("professional")}>Professional View</button>
-              <button className="secondary-button" onClick={() => setEditing(true)}>Edit portfolio</button>
-              {profile.cvPath && <a className="secondary-button" href={profile.cvPath} download><Download size={16} /> Download CV</a>}
-            </div>
-          </div>
-        </section>
+    <main
+      className={
+        "tour " +
+        scene +
+        (mode === "2D" ? " flat" : "") +
+        (paused ? " still" : "")
+      }
+      style={
+        {
+          "--accent": arena.accent,
+          "--alpha": arena.hudOpacity,
+        } as CSSProperties
+      }
+    >
+      {mode === "3D" && (
+        <div className="world" aria-hidden>
+          <Boundary fail={fallback}>
+            <Suspense fallback={null}>
+              <Arena
+                {...{ data, scene, choice, intro, finish, pick, sound }}
+                ready={loaded}
+                reduce={paused}
+                fail={fallback}
+              />
+            </Suspense>
+          </Boundary>
+        </div>
       )}
-      {introComplete && (
-        <>
-          <header className="top-hud">
-            <div><strong>{profile.name}</strong><span>{profile.title}</span></div>
-            <nav aria-label="Display settings">
-              <button className="hud-button" onClick={() => setEditing(true)}>Edit</button>
-              <button className="hud-button" onClick={() => changeMode("professional")}>Professional View</button>
-              <button className="hud-button" aria-pressed={reducedMotion} onClick={toggleReducedMotion}>Reduce motion</button>
-              <button className="icon-button" aria-label="Sound effects" aria-pressed={soundEnabled} onClick={() => {
-                if (!soundEnabled) playCourtSound("select");
-                toggleSound();
-              }}>{soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>
-              <button className="hud-button" aria-pressed={lowEffects} onClick={toggleLowEffects}>Low effects</button>
-              {profile.cvPath && <a className="icon-button" aria-label="Download CV" href={profile.cvPath} download><Download size={18} /></a>}
-            </nav>
-          </header>
-          {!automatic && <section className="match-score" aria-label="Volleyball score">
-            <span>You <strong>{score.player}</strong></span>
-            <span>Opponent <strong>{score.opponent}</strong></span>
-            <small>First to {matchTarget}</small>
-          </section>}
-          <nav className="zone-nav" aria-label="Open a court zone">
-            {courtZones.map((zone) => (
-              <button key={zone.id} className={exploredZones.includes(zone.id) ? "zone-button visited" : "zone-button"} onClick={() => openZone(zone.id)}>
-                {zone.shortLabel}
-              </button>
-            ))}
-          </nav>
-          {!automatic && <div className="explore-court" role="group" aria-label="Explore through a serve">
-            <span>Serve to explore</span>
-            {courtZones.filter((zone) => ["projects", "career", "training"].includes(zone.id)).map((zone) => (
-              <button type="button" key={zone.id} disabled={inPlay} aria-pressed={aim === zone.id} onClick={() => {
-                aimAt(zone.id);
-                setServeMessage(`${zone.shortLabel} selected. Press Serve, then time your receive.`);
-              }}>{zone.id === "career" ? "Experience" : zone.shortLabel}</button>
-            ))}
-          </div>}
-          <div className="bottom-hud">
-            {automatic ? (
-              <>
-                <button className="hud-button" onClick={() => setTourPaused((paused) => !paused)}>{tourPaused ? "Resume tour" : "Pause tour"}</button>
-                <button className="hud-button" onClick={startManual}>Play volleyball</button>
-              </>
-            ) : <>
-            <label className="serve-aim">
-              Aim at
-              <select value={aim} onChange={(event) => aimAt(event.target.value as CourtZoneId)} disabled={inPlay}>
-                {courtZones.map((zone) => <option value={zone.id} key={zone.id}>{zone.id === "profile" ? profile.name.split(" ")[0] || "Profile" : zone.shortLabel}</option>)}
-              </select>
-            </label>
+      <header>
+        <button className="brand" onClick={() => go("home")}>
+          <Volleyball />
+          {welcome}
+        </button>
+        <nav aria-label="Arena">
+          {routes.map((s) => {
+            const Icon = icons[s];
+            return (
+              (s === "home" || visible[s]) && (
+                <button
+                  key={s}
+                  aria-current={s === scene ? "page" : undefined}
+                  onClick={() => go(s)}
+                >
+                  <Icon />
+                  {destinations[s]}
+                </button>
+              )
+            );
+          })}
+        </nav>
+        <div className="controls">
+          {arena.audio && (
             <button
-              className={hitCue?.phase === "ready" ? "serve-button hit-ready" : "serve-button"}
-              disabled={!ready || (inPlay && (!hitCue || hitCue.phase === "hit"))}
-              onClick={inPlay ? () => { hitInputRef.current += 1; } : startServe}
+              aria-label={audio ? "Mute" : "Enable sound"}
+              onClick={() => {
+                if (!audio) playCourtSound("select");
+                setAudio(!audio);
+              }}
             >
-              {inPlay ? hitCue?.action ?? "In play" : matchOver ? "New match" : "Serve"}
+              {audio ? <Volume2 /> : <VolumeX />}
             </button>
-            <button className="reset-button" aria-label="Reset ball" onClick={() => resetRally("Ball reset.")}><RotateCcw size={16} /> Reset</button>
-            <button className="hud-button" onClick={startTour}>Automatic tour</button>
-            </>}
-          </div>
-          <nav className="minimap" aria-label="Court map">
-            <div className="minimap-court">
-              {courtZones.map((zone) => (
-                <button key={zone.id} className={exploredZones.includes(zone.id) ? "mini-zone explored" : "mini-zone"} onClick={() => openZone(zone.id)} aria-label={`Open ${zone.label}`}>{zone.number}</button>
-              ))}
-            </div>
-          </nav>
-          {touches.length > 0 && <RallyHud touches={touches} automatic={automatic} complete={rallyComplete} onDetails={openZone} onProject={openProject} />}
-          <div className="court-progress">
-            <span role="status">
-              {automatic ? (tourPaused ? "Tour paused" : "Automatic tour")
-                : matchOver ? (score.player >= matchTarget ? "You won the match." : "Opponent won the match.")
-                : hitCue?.phase === "ready" ? `${hitCue.action} now!`
-                : hitCue?.phase === "hit" ? "Good timing."
-                : inPlay ? (hitCue ? `Get ready to ${hitCue.action.toLowerCase()}.` : "Ball in play.")
-                : serveMessage || "Serve, then tap the green button or press Space."}
-            </span>
-            <span>{exploredZones.length} of {courtZones.length - 1} portfolio zones visited</span>
-          </div>
-        </>
+          )}
+          {mode === "3D" && (
+            <button
+              aria-label={paused ? "Resume motion" : "Pause motion"}
+              onClick={() => {
+                setPaused(!paused);
+                finish();
+              }}
+            >
+              {paused ? <Play /> : <Pause />}
+            </button>
+          )}
+          {mode !== "loading" && available && (
+            <button
+              onClick={() => {
+                finish();
+                setMode(mode === "3D" ? "2D" : "3D");
+              }}
+            >
+              {mode === "3D" ? "2D" : "3D"}
+            </button>
+          )}
+        </div>
+      </header>
+      {preview && <small className="preview">Local preview only</small>}
+      {(loading || intro) && (
+        <div className="loading">
+          {loading ? (
+            <>
+              <progress max={2} value={stage} />{" "}
+              {stage ? "Preparing court" : "Loading arena"}
+            </>
+          ) : (
+            <button onClick={finish}>
+              Skip intro <ArrowRight />
+            </button>
+          )}
+          <button onClick={fallback}>Use 2D</button>
+        </div>
       )}
-      {activeZone && <InfoPanel zone={activeZone} selection={projectSelection} onProject={openProject} />}
-      {editing && <PortfolioEditor onClose={() => setEditing(false)} />}
+      {sections.map((id) => (
+        <motion.section
+          key={id}
+          id={id}
+          aria-label={destinations[id]}
+          initial={false}
+          animate={{ opacity: intro ? 0 : 1 }}
+          transition={{ duration: paused ? 0 : 0.35 }}
+          style={{ visibility: intro ? "hidden" : "visible" }}
+        >
+          {id === "home" ? (
+            <div className="hero">
+              <small>
+                <i />
+                {p.title}
+              </small>
+              <h1>
+                {names.shift()}
+                <br />
+                <em>{names.join(" ")}</em>
+              </h1>
+              <p>{p.summary}</p>
+              <div className="actions">
+                <button
+                  className="primary"
+                  onClick={() =>
+                    go(
+                      visible.locker
+                        ? "locker"
+                        : (routes.find((s) => s !== "home" && visible[s]) ??
+                            "home"),
+                    )
+                  }
+                >
+                  Explore Portfolio <ArrowRight />
+                </button>
+                <CV p={p} />
+                {visible.contact && (
+                  <button onClick={() => go("contact")}>
+                    Contact <ArrowUpRight />
+                  </button>
+                )}
+              </div>
+              <div className="stations">
+                {visible.locker && (
+                  <button
+                    onClick={() => {
+                      go("locker");
+                    }}
+                  >
+                    <Shirt />
+                    Enter Player Room <ArrowUpRight />
+                  </button>
+                )}
+                {visible.court && (
+                  <button onClick={() => go("court")}>
+                    <Volleyball />
+                    Explore Projects <ArrowUpRight />
+                  </button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <Panels
+              data={data}
+              scene={id}
+              choice={selections[id] ?? -1}
+              pick={(n) => {
+                finish();
+                select(id, n);
+                document
+                  .getElementById(id)
+                  ?.scrollIntoView({ behavior: "instant" });
+              }}
+            />
+          )}
+        </motion.section>
+      ))}
+      {edit && (
+        <Suspense fallback={<div className="loading">Opening console…</div>}>
+          <Editor
+            data={data}
+            close={() => setEdit(false)}
+            apply={(value, local) => {
+              useTour.setState({ selections: {} });
+              setData(value);
+              setPreview(local);
+            }}
+          />
+        </Suspense>
+      )}
     </main>
   );
 }
