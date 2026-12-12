@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# The Quality Court
 
-## Getting Started
+A cinematic, responsive QA Engineer portfolio built with Next.js, React Three Fiber and Zustand.
 
-First, run the development server:
+## Run locally
 
-```bash
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` - development server
+- `npm run lint` - ESLint
+- `npm run typecheck` - strict TypeScript validation
+- `npm test` - unit tests
+- `npm run build` - production build
+- `npm run test:e2e` - Playwright tests
 
-## Learn More
+## Personalisation
 
-To learn more about Next.js, take a look at the following resources:
+Use **Edit portfolio** to update the profile, contact links, education, skills, projects and experience. **Save changes** updates both views and stores your edits in the current browser. **Import JSON** loads an existing portfolio file into the editor. To publish changes for everyone, export the JSON, replace `src/data/portfolio.json` with it, and redeploy.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The deployed site reads its default content from `src/data/portfolio.json`. A browser with previously saved edits can load the site defaults from the editor. The court formation and player assignments are in `src/data/court-zones.ts`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+No personal metrics or achievements are fabricated. Optional sections remain empty until verified data is supplied.
 
-## Deploy on Vercel
+## Architecture
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `src/components/three` - procedural Three.js arena and volleyball animation
+- `src/components/interface` - court controls, panels and professional mode
+- `src/store` - Zustand navigation and settings state
+- `src/data` - central portfolio content
+- `src/types` - shared TypeScript contracts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Court controls
+
+**Watch automatic tour** passes the ball to every player. Each reception moves the camera and opens the player’s portfolio preview. Pause or resume the tour any time. Opening full details pauses the ball until you return to the court.
+
+Click a player or use **Aim at**, then press **Serve**. Press **Space** or tap the action button when it turns green to make a forearm pass, set, or spike. Winning a rally earns a point. Early or missed touches give the opponent a point. The first side to seven wins the match. Each touch opens a player card with a portfolio preview. Select a previous touch to revisit its card, or open its full details to pause the rally. Use **Reset** to return the ball. The speaker button enables ball and crowd sounds. Sound is muted by default.
+
+## Accessibility
+
+The Professional View provides a complete semantic HTML alternative. Court navigation is keyboard accessible through direct zone buttons and the Aim at, Serve and Reset controls. Panels support Escape and include close and back controls.
+
+## Deployment
+
+Use `npm run build`, then deploy to Vercel or Netlify. The application does not require a backend.

@@ -1,0 +1,187 @@
+{
+  "profile": {
+    "name": "Tharushika Madubhashani",
+    "title": "Quality Assurance Intern",
+    "tagline": "Quality assurance intern • University volleyball captain",
+    "summary": "Fourth-year Industrial Information Technology undergraduate at Uva Wellassa University of Sri Lanka with experience in manual and automated testing, full-stack development, and database management.",
+    "location": "Monaragala, Sri Lanka",
+    "email": "tharushikamadubhashani@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/tharushika-madubhashani-46499130b",
+    "github": "https://github.com/TharushikaMadubhashani",
+    "cvPath": "",
+    "education": [
+      "BSc (Hons) in Industrial Information Technology — Uva Wellassa University of Sri Lanka",
+      "Computer Science and Technology course — Open University of Monaragala"
+    ],
+    "objectives": [
+      "Continue learning and contribute to technology solutions through software testing and development."
+    ],
+    "athletics": [
+      "Captain, Uva Wellassa University Volleyball Team (2026) — reached the semifinals and placed fourth at the Inter-University Volleyball Tournament.",
+      "Vice Captain, Uva Wellassa University Volleyball Team (2025) — reached the quarterfinals at SLUG XV."
+    ],
+    "leadership": [
+      "Public Relations Lead, FOSS Community at Uva Wellassa University (2026/27) — communication, collaboration, and community engagement."
+    ],
+    "certifications": [
+      "Python for Beginners Programme — University of Moratuwa",
+      "Introduction to Software Testing — Simplilearn",
+      "Computer Science and Technology course — Open University of Monaragala"
+    ],
+    "languages": [
+      "Sinhala — native",
+      "English — fluent"
+    ]
+  },
+  "skills": [
+    {
+      "name": "Manual and functional testing",
+      "category": "Testing",
+      "description": "Test case design and execution for functional, regression, and UI testing.",
+      "group": "Software Testing",
+      "projectNames": [
+        "The Maths Class"
+      ]
+    },
+    {
+      "name": "Automation testing",
+      "category": "Automation",
+      "description": "Manual and automated checks for The Maths Class learning management system.",
+      "group": "Software Testing",
+      "projectNames": [
+        "The Maths Class"
+      ]
+    },
+    {
+      "name": "REST APIs",
+      "category": "API",
+      "description": "Worked with REST APIs across academic web projects.",
+      "group": "Development",
+      "projectNames": [
+        "LostLink"
+      ]
+    },
+    {
+      "name": "Web development",
+      "category": "Tools",
+      "description": "HTML, CSS, JavaScript, Bootstrap, React, Node.js, PHP, and Laravel.",
+      "group": "Development",
+      "projectNames": [
+        "LostLink",
+        "Smart Commerce Core"
+      ]
+    },
+    {
+      "name": "Database management",
+      "category": "Tools",
+      "description": "MySQL, PostgreSQL, and MongoDB.",
+      "group": "Databases & APIs",
+      "projectNames": [
+        "LostLink",
+        "Smart Commerce Core"
+      ]
+    },
+    {
+      "name": "Development and QA tools",
+      "category": "Tools",
+      "description": "Git, GitHub, VS Code, and Postman.",
+      "group": "Development",
+      "projectNames": [
+        "LostLink",
+        "Smart Commerce Core",
+        "The Maths Class"
+      ]
+    },
+    {
+      "name": "Teamwork and leadership",
+      "category": "Methodology",
+      "description": "Communication, collaboration, leadership, problem-solving, time management, and adaptability.",
+      "group": "Teamwork",
+      "projectNames": [
+        "Smart Commerce Core"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "The Maths Class",
+      "type": "Case study",
+      "description": "Quality assurance for a learning management system.",
+      "responsibilities": [
+        "Performed manual and automated functional, regression, and UI testing.",
+        "Designed and executed test cases for enrollment, batch management, and study-pack distribution.",
+        "Tested payment tracking, attendance, and video engagement analytics.",
+        "Documented defects across frontend and backend integrations and verified fixes."
+      ],
+      "tools": [
+        "Laravel",
+        "Blade",
+        "React (Vite)",
+        "MySQL"
+      ],
+      "outcome": "Verified fixes across the application’s workflows."
+    },
+    {
+      "name": "LostLink",
+      "type": "Academic",
+      "description": "Individual lost-and-found community platform project.",
+      "responsibilities": [
+        "Created use-case diagrams and an eight-entity database schema.",
+        "Designed ownership verification workflows to protect user information and prevent fraudulent claims."
+      ],
+      "tools": [
+        "MongoDB",
+        "Express.js",
+        "React",
+        "Node.js",
+        "REST APIs",
+        "Git",
+        "GitHub"
+      ],
+      "outcome": ""
+    },
+    {
+      "name": "Smart Commerce Core",
+      "type": "Academic",
+      "description": "Group project for a learning management system.",
+      "responsibilities": [
+        "Developed payment management, learning materials, and examination and results modules.",
+        "Designed and managed MySQL database operations.",
+        "Supported enrollment, course management, scheduling, and payment verification."
+      ],
+      "tools": [
+        "PHP",
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "MySQL",
+        "Git",
+        "GitHub"
+      ],
+      "outcome": ""
+    }
+  ],
+  "experiences": [
+    {
+      "role": "Full Stack Web Developer Intern",
+      "organization": "Source Code Limited",
+      "period": "October 2026 – Present",
+      "summary": "Develops responsive web applications in collaboration with the development team and senior developers.",
+      "responsibilities": [
+        "Develop and maintain frontend and backend features.",
+        "Design, query, and manage relational and non-relational databases.",
+        "Use Git and GitHub for collaborative development."
+      ]
+    },
+    {
+      "role": "IT Instructor",
+      "organization": "Institute of Masters Academy (IMA Campus), Monaragala",
+      "period": "",
+      "summary": "Taught Microsoft Office and basic IT skills.",
+      "responsibilities": [
+        "Taught Word, Excel, and PowerPoint.",
+        "Guided students through fundamental computer concepts."
+      ]
+    }
+  ]
+}
