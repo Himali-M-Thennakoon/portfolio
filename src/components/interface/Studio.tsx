@@ -108,7 +108,7 @@ export default function Studio({
           }}
         >
           <label>
-            sudo portfolio
+            Admin password
             <input
               autoFocus
               type="password"
