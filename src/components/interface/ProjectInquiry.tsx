@@ -14,7 +14,7 @@ export default function ProjectInquiry({ email, project }: { email: string; proj
         const fields = new FormData(event.currentTarget);
         const subject = project ? `Project inquiry inspired by ${project}` : "Project inquiry";
         const body = [
-          "Hi Tharushika,",
+          "Hello,",
           "",
           ...(project ? [`I'm interested in work similar to ${project}.`, ""] : []),
           `Project needs: ${fields.get("needs")}`,
